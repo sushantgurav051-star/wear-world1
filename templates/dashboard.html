@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}<h1>Dashboard</h1>
+<div class="row g-3">{% for l,v in stats %}<div class="col-6 col-md-3">
+        <div class="bg-black text-white p-4">
+            <div class="fs-2">{{v}}</div>{{l}}
+        </div>
+    </div>{% endfor %}</div>
+<h2 class="mt-5">Sales by product</h2>{% for s in sales %}<div class="mb-2">{{s.name}}: {{s.units}} sold,
+    ₹{{'{:,.0f}'.format(s.amount)}}
+    <div class="progress">
+        <div class="progress-bar bg-dark" style="width:{{100*s.units/sales[0].units}}%"></div>
+    </div>
+</div>{% else %}<p>No sales yet.</p>{% endfor %}
+<h2 class="mt-5">Low stock</h2>{% for p in low %}<p><a class="link-dark" href="/manage/{{p.id}}">{{p.name}}</a>:
+    {{p.stock}} left</p>{% else %}<p>All products are well stocked.</p>{% endfor %}{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}<h1>Order history</h1>
+{% for o in orders %}<div class="border p-3 mb-3"><b>Order #{{o.id}}</b> ({{o.created}}) {{o.name}}<br>{{o.address}},
+    {{o.phone}}
+    <ul>{% for i in lines[o.id] %}<li>{{i.name}} ({{i.size}}, {{i.colour}}) × {{i.quantity}} at ₹{{i.price}}</li>{%
+        endfor %}</ul>
+    <p>Total ₹{{'{:,.0f}'.format(o.total)}}. Status: <b>{{o.status}}</b></p>
+    {% if g.user.is_admin and o.status!='Cancelled' %}<form method="post" action="/orders/{{o.id}}"
+        class="d-flex gap-2"><input type="hidden" name="csrf" value="{{session.csrf}}"><select
+            class="form-select w-auto" name="status">{% for s in statuses %}<option {{'selected' if s==o.status}}>{{s}}
+            </option>{% endfor %}</select><button class="btn btn-dark">Update status</button></form>{% endif %}
+</div>
+{% else %}<p>No orders yet.</p>{% endfor %}{% endblock %}

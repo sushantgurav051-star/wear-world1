@@ -1,0 +1,13 @@
+<div class="row g-4">{% for p in items %}<div class="col-6 col-lg-3">
+        <div class="card">
+            <a class="pic" href="/product/{{p.id}}"><img src="{{url_for('static',filename=p.image)}}"
+                    alt="{{p.name}}"></a>
+            <div class="pt-2"><a class="link-dark text-decoration-none" href="/product/{{p.id}}">{{p.name}}</a>
+                <div class="fw-bold">₹{{'{:,.0f}'.format(p.price)}}</div>
+                <small class="d-block">Sizes: {{p.sizes}}. Colours: {{p.colours}}</small><small
+                    class="d-block text-secondary">{{p.description|truncate(60)}}</small>
+                <a class="btn btn-dark btn-sm mt-2" href="/product/{{p.id}}">Add to cart</a>
+            </div>
+        </div>
+    </div>
+    {% else %}<p>No products to show. <a href="/products">Browse the shop</a>.</p>{% endfor %}</div>

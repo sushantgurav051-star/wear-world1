@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}<h1 class="mb-4">{{title}}</h1>
+{% if cats %}<form class="row g-2 mb-4">
+    <div class="col-md-4"><input class="form-control" name="q" value="{{args.q}}" placeholder="Product name"></div>
+    <div class="col-md-3"><select class="form-select" name="cat">
+            <option value="">All categories</option>{% for c in cats %}<option value="{{c.id}}" {{'selected' if
+                args.cat==c.id|string}}>{{c.name}}</option>{% endfor %}
+        </select></div>
+    <div class="col-4 col-md-2"><input class="form-control" type="number" min="0" name="min" value="{{args.min}}"
+            placeholder="Min ₹"></div>
+    <div class="col-4 col-md-2"><input class="form-control" type="number" min="0" name="max" value="{{args.max}}"
+            placeholder="Max ₹"></div>
+    <div class="col-4 col-md-1"><button class="btn btn-dark w-100">Filter</button></div>
+</form>{% endif %}
+{% include "_cards.html" %}
+{% if pages>1 %}<div class="mt-4">{% for n in range(1,pages+1) %}<a
+        class="btn {{'btn-dark' if n==page else 'btn-outline-dark'}} me-1"
+        href="{{url_for('products',page=n,**args)}}">{{n}}</a>{% endfor %}</div>{% endif %}{% endblock %}

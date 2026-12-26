@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block body %}<h1>{{'Edit customer' if u else 'Add customer'}}</h1>
+<form method="post" class="row g-2"><input type="hidden" name="csrf" value="{{session.csrf}}">
+    <div class="col-md-4"><input class="form-control" name="name" placeholder="Full name" value="{{u.name if u}}"
+            required></div>
+    <div class="col-md-4"><input class="form-control" type="email" name="email" placeholder="Email"
+            value="{{u.email if u}}" required></div>
+    <div class="col-md-3"><input class="form-control" type="password" name="password"
+            placeholder="{{'New password (optional)' if u else 'Password'}}" {{'required' if not u}}></div>
+    <div class="col-md-1"><button class="btn btn-dark">Save</button></div>
+</form>
+<div class="table-responsive mt-4">
+    <table class="table">{% for c in people %}<tr>
+            <td>{{c.name}}</td>
+            <td>{{c.email}}</td>
+            <td class="d-flex gap-2"><a class="btn btn-outline-dark btn-sm" href="/customers/{{c.id}}">Edit</a>
+                <form method="post" action="/customers/delete/{{c.id}}" data-confirm="Delete this customer?"><input
+                        type="hidden" name="csrf" value="{{session.csrf}}"><button
+                        class="btn btn-dark btn-sm">Delete</button></form>
+            </td>
+        </tr>{% else %}<tr>
+            <td>No customers yet.</td>
+        </tr>{% endfor %}</table>
+</div>{% endblock %}

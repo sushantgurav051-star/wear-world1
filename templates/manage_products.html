@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block body %}<h1>{{'Edit product' if p else 'Add product'}}</h1>
+<form method="post" enctype="multipart/form-data" class="row g-2"><input type="hidden" name="csrf"
+        value="{{session.csrf}}">
+    {% for n,l,t in [('name','Name','text'),('price','Price (₹)','number'),('stock','Stock','number'),('sizes','Sizes,
+    comma separated','text'),('colours','Colours, comma separated','text')] %}
+    <label class="col-md-4">{{l}}<input class="form-control" type="{{t}}" step="{{'0.01' if n=='price' else '1'}}"
+            name="{{n}}" value="{{p[n] if p}}" required></label>{% endfor %}
+    <label class="col-md-4">Category<select class="form-select" name="category_id">{% for c in cats %}<option
+                value="{{c.id}}" {{'selected' if p and p.category_id==c.id}}>{{c.name}}</option>{% endfor
+            %}</select></label>
+    <label class="col-12">Description<textarea class="form-control" name="description"
+            required>{{p.description if p}}</textarea></label>
+    <label class="col-md-6">Image (up to 2 MB)<input class="form-control" type="file" name="image"
+            accept=".png,.jpg,.jpeg,.webp" {{'required' if not p}}></label>
+    <div class="col-md-6">{% for n in ['featured','trending'] %}<label class="me-3"><input type="checkbox" name="{{n}}"
+                {{'checked' if p and p[n]}}> {{n|title}}</label>{% endfor %}</div>
+    <div><button class="btn btn-dark">Save product</button> {% if p %}<a class="link-dark" href="/manage">Cancel</a>{%
+        endif %}</div>
+</form>
+<div class="table-responsive mt-4">
+    <table class="table">{% for i in items %}<tr>
+            <td><img class="thumb" src="{{url_for('static',filename=i.image)}}" alt=""></td>
+            <td>{{i.name}}</td>
+            <td>₹{{i.price}}</td>
+            <td>{{i.stock}} in stock</td>
+            <td><a class="btn btn-outline-dark btn-sm" href="/manage/{{i.id}}">Edit</a></td>
+            <td>
+                <form method="post" action="/manage/delete/{{i.id}}" data-confirm="Delete this product?"><input
+                        type="hidden" name="csrf" value="{{session.csrf}}"><button
+                        class="btn btn-dark btn-sm">Delete</button></form>
+            </td>
+        </tr>{% endfor %}</table>
+</div>{% endblock %}

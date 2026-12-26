@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}<div class="col-md-6 mx-auto">
+    <h1>Checkout</h1>
+    <h4>Total: ₹{{'{:,.0f}'.format(total)}}</h4>
+    <p>Cash on delivery.</p>
+    <form method="post"><input type="hidden" name="csrf" value="{{session.csrf}}"><label
+            class="form-label w-100">Delivery address<textarea class="form-control" name="address" minlength="10"
+                maxlength="300" required></textarea></label>
+        <label class="form-label w-100">Phone<input class="form-control" name="phone" pattern="\+?[0-9]{10,13}"
+                required></label><button class="btn btn-dark w-100">Place order</button>
+    </form>
+</div>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block hero %}<header class="hero">
+    <div class="container">
+        <h1>Dressed in<br>black and white</h1>
+        <p>Clean shapes for every day.</p><a class="btn btn-light btn-lg" href="/products">Shop the collection</a>
+    </div>
+</header>{% endblock %}
+{% block body %}<div class="d-flex flex-wrap gap-2 mb-5">{% for c in cats %}<a class="btn btn-outline-dark"
+        href="/products?cat={{c.id}}">{{c.name}}</a>{% endfor %}</div>
+{% for title,items in sections %}<h2 class="mt-5 mb-4">{{title}}</h2>{% include "_cards.html" %}{% endfor %}{% endblock
+%}

@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEAR WORLD</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;700&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<style>
+body{font-family:Jost,sans-serif;background:#fff;color:#000}h1,h2,.brand{font-family:'Bodoni Moda',serif}
+.brand{letter-spacing:.25em;font-size:1.5rem}.btn{border-radius:0}
+.hero{background:#000;color:#fff;padding:7rem 1.5rem}.hero h1{font-size:clamp(3rem,9vw,7rem)}
+.card{border:0;border-radius:0}.card .pic{overflow:hidden;aspect-ratio:4/5}
+.pic img,.big{width:100%;height:100%;object-fit:cover;transition:transform .4s}.card:hover img{transform:scale(1.05)}
+.thumb{width:60px;height:75px;object-fit:cover}
+#chat{position:fixed;right:1rem;bottom:1rem;width:min(300px,90vw);border:1px solid #000;background:#fff;z-index:9}
+#chat summary{background:#000;color:#fff;padding:.6rem 1rem}#log{max-height:200px;overflow:auto}
+@media(prefers-reduced-motion:reduce){img{transition:none!important}}
+</style></head><body>
+{% set token %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endset %}
+<nav class="navbar navbar-expand-lg border-bottom"><div class="container"><a class="navbar-brand brand" href="/">WEAR WORLD</a>
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="menu"><ul class="navbar-nav me-auto">
+<li><a class="nav-link" href="/products">Shop</a></li><li><a class="nav-link" href="/about">About</a></li>
+{% if g.user %}<li><a class="nav-link" href="/orders">Orders</a></li>
+<li><a class="nav-link" href="/wishlist"><i class="fa-regular fa-heart"></i> Wishlist</a></li>
+<li><a class="nav-link" href="/cart"><i class="fa fa-bag-shopping"></i> Cart</a></li>{% endif %}
+{% if g.user and g.user.is_admin %}<li><a class="nav-link" href="/dashboard">Dashboard</a></li>
+<li><a class="nav-link" href="/manage">Products</a></li><li><a class="nav-link" href="/customers">Customers</a></li>{% endif %}</ul>
+<form class="d-flex me-2" action="/products"><input class="form-control rounded-0" name="q" placeholder="Search" aria-label="Search products"><button class="btn btn-dark" aria-label="Search"><i class="fa fa-search"></i></button></form>
+{% if g.user %}<form method="post" action="/logout">{{token}}<button class="btn btn-outline-dark">Log out</button></form>
+{% else %}<a class="btn btn-outline-dark" href="/login">Log in</a>{% endif %}</div></div></nav>
+{% for m in get_flashed_messages() %}<div class="alert alert-dark rounded-0 text-center">{{m}}</div>{% endfor %}
+{% block hero %}{% endblock %}<main class="container py-5">{% block body %}{% endblock %}</main>
+<footer class="bg-black text-white py-5"><div class="container"><p class="brand">WEAR WORLD</p><p>care@wearworld.com, Bengaluru, India</p>
+{% for icon,url in [('instagram','https://www.instagram.com'),('facebook','https://www.facebook.com'),('x-twitter','https://x.com')] %}
+<a class="text-white me-3 fs-4" href="{{url}}" aria-label="{{icon}}"><i class="fa-brands fa-{{icon}}"></i></a>{% endfor %}</div></footer>
+<details id="chat"><summary>Help and FAQs</summary><div class="p-2"><div id="log"></div>
+<form id="chatform" class="input-group" data-csrf="{{session.csrf}}"><input class="form-control" name="q" required aria-label="Question"><button class="btn btn-dark">Ask</button></form></div></details>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => {
+  if (!confirm(f.dataset.confirm)) e.preventDefault();
+}));
+const form = document.getElementById('chatform'), log = document.getElementById('log');
+const say = text => { const p = document.createElement('p'); p.textContent = text; log.append(p); log.scrollTop = log.scrollHeight; };
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const message = form.q.value; form.reset(); say('You: ' + message);
+  try {
+    const r = await fetch('/chat', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF': form.dataset.csrf}, body: JSON.stringify({message})});
+    say((await r.json()).reply);
+  } catch { say('Could not connect. Try again.'); }
+});
+</script></body></html>

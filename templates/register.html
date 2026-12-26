@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}<div class="col-md-5 mx-auto">
+    <h1>Create account</h1>
+    <form method="post"><input type="hidden" name="csrf" value="{{session.csrf}}">
+        {% for n,l,t in [('name','Full name','text'),('email','Email
+        address','email'),('password','Password','password'),('confirm','Confirm password','password')] %}
+        <label class="form-label w-100">{{l}}<input class="form-control" type="{{t}}" name="{{n}}" required
+                {{'minlength=8' if t=='password' }}></label>{% endfor %}
+        <button class="btn btn-dark w-100">Create account</button>
+    </form>
+</div>{% endblock %}
